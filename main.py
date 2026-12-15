@@ -1,15 +1,33 @@
-import os
+import glob, os
+from collections import deque
 
-ENTRY = """ONE FORMULA, SAME FACE
-Lock block (never edit): "Mara Voss, 34, sharp cheekbones, green eyes, small scar through left eyebrow, black bob with silver streak, freckles across nose"
-Template: [LOCK], [wardrobe], [scene/action], [camera: 85mm portrait, eye-level], style: warm cinematic realism, soft grain; light: golden side-light from frame left, teal-and-amber palette; seed [####], character reference ON, face weight high.
-Same Mara, three scenes:
-1. Mara Voss... in a raincoat, neon alley at dusk, looking over shoulder.
-2. Mara Voss... in a linen suit, sunlit library, reaching for a top shelf.
-3. Mara Voss... in a flight jacket, desert runway at dawn, holding a helmet.
-Checklist: scar on the correct brow? bob + silver streak intact? light still from frame left? palette still teal/amber, no neon creep? eyes green, age unchanged? Two fails = regenerate, don't patch."""
-
+p = glob.glob("/input/*.in")[0]
+toks = open(p).read().split()
+it = iter(toks)
+t = int(next(it))
+out = []
+for _ in range(t):
+    r, c = int(next(it)), int(next(it))
+    g = [next(it) for _ in range(r)]
+    s = e = None
+    for i, row in enumerate(g):
+        if "S" in row:
+            s = (i, row.index("S"))
+        if "E" in row:
+            e = (i, row.index("E"))
+    dist = [[-1] * c for _ in range(r)]
+    dist[s[0]][s[1]] = 0
+    q = deque([s])
+    while q:
+        x, y = q.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < r and 0 <= ny < c and g[nx][ny] != "#" and dist[nx][ny] < 0:
+                dist[nx][ny] = dist[x][y] + 1
+                q.append((nx, ny))
+    ans = dist[e[0]][e[1]]
+    out.append(str(ans))
 os.makedirs("/output", exist_ok=True)
-with open("/output/entry.txt", "w") as f:
-    f.write(ENTRY)
-print(ENTRY)
+name = os.path.splitext(os.path.basename(p))[0]
+open(f"/output/{name}.out", "w").write("\n".join(out) + "\n")
+print("\n".join(out))
