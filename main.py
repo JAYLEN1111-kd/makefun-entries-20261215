@@ -1,6 +1,6 @@
 import os
 
-ENTRY = "5:00. The birds are up and showing off already. Get up now, and today's first coffee will taste like a small, smug victory."
+ENTRY = "Sorry I'm late — my cat sat on my clean shirt, then my backup shirt, then stared at me like I was the one running a laundry-based delay scheme."
 
 os.makedirs("/output", exist_ok=True)
 with open("/output/entry.txt", "w") as f:
